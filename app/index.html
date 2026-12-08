@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Workspace overview</div>
+        <h1>Project Pulse</h1>
+        <p>A clear snapshot of what your team is building and where it stands.</p>
+      </header>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Your portfolio</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p id="project-count" class="project-count" aria-live="polite"></p>
+        </div>
+        <div id="project-list" class="project-grid" aria-live="polite" aria-busy="true">
+          <p class="loading" role="status">Loading your projects…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const projectCount = document.querySelector("#project-count");
+
+      function showError(message) {
+        projectList.replaceChildren();
+        const error = document.createElement("div");
+        error.className = "error";
+        error.setAttribute("role", "alert");
+        const text = document.createElement("p");
+        text.textContent = message;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "Try again";
+        retry.addEventListener("click", loadProjects);
+        error.append(text, retry);
+        projectList.append(error);
+        projectList.setAttribute("aria-busy", "false");
+        projectCount.textContent = "";
+      }
+
+      function isProject(project) {
+        return project !== null
+          && typeof project === "object"
+          && ["name", "owner", "status", "recentActivity", "priority"]
+            .every((field) => typeof project[field] === "string" && project[field].trim() !== "");
+      }
+
+      function makeCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const top = document.createElement("div");
+        top.className = "card-topline";
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.textContent = project.status;
+        status.dataset.status = project.status.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        top.append(status);
+
+        const name = document.createElement("h3");
+        name.className = "project-name";
+        name.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.textContent = `Project owner · ${project.owner}`;
+
+        const activityLabel = document.createElement("p");
+        activityLabel.className = "activity-label";
+        activityLabel.textContent = "Recent activity";
+        const activity = document.createElement("p");
+        activity.className = "activity";
+        activity.textContent = project.recentActivity;
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        priority.dataset.priority = project.priority.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        priority.textContent = `${project.priority} priority`;
+        footer.append(priority);
+
+        card.append(top, name, owner, activityLabel, activity, footer);
+        return card;
+      }
+
+      async function loadProjects() {
+        projectList.replaceChildren();
+        const loading = document.createElement("p");
+        loading.className = "loading";
+        loading.setAttribute("role", "status");
+        loading.textContent = "Loading your projects…";
+        projectList.append(loading);
+        projectList.setAttribute("aria-busy", "true");
+        projectCount.textContent = "";
+
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data could not be loaded (HTTP ${response.status}).`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects) || !data.projects.every(isProject)) {
+            throw new Error("The project data is incomplete or has an invalid format.");
+          }
+          if (data.projects.length === 0) {
+            throw new Error("There are no projects to display yet.");
+          }
+
+          projectList.replaceChildren(...data.projects.map(makeCard));
+          projectCount.textContent = `${data.projects.length} ${data.projects.length === 1 ? "project" : "projects"}`;
+          projectList.setAttribute("aria-busy", "false");
+        } catch (error) {
+          showError(error instanceof TypeError
+            ? "Could not connect to the project data. Check your connection and try again."
+            : error.message || "Something went wrong while loading projects.");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Website refresh",
+      "owner": "Mona",
+      "status": "On track",
+      "recentActivity": "Homepage designs approved; development is moving into the next sprint.",
+      "priority": "High"
+    },
+    {
+      "name": "Customer insights",
+      "owner": "Alex",
+      "status": "In progress",
+      "recentActivity": "The first round of customer interviews is complete.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Mobile experience",
+      "owner": "Jordan",
+      "status": "At risk",
+      "recentActivity": "A dependency is delaying the prototype review; the team is coordinating a revised timeline.",
+      "priority": "High"
+    },
+    {
+      "name": "Team knowledge base",
+      "owner": "Sam",
+      "status": "Planning",
+      "recentActivity": "Project scope and initial content owners have been identified.",
+      "priority": "Low"
+    }
+  ]
+}
